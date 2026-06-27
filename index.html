@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dashboard Antrean IoT</title>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+
+/* ================= BODY ================= */
+
+body{
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#dcdcdc;
+}
+
+/* ================= HEADER ================= */
+
+.header{
+    width:100%;
+    background:#173f98;
+    color:white;
+    padding:15px 25px;
+    box-sizing:border-box;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.logo-lpd,
+.logo-kampus{
+    width:75px;
+    height:75px;
+    object-fit:contain;
+}
+
+.header-center{
+    text-align:center;
+    flex:1;
+}
+
+.header-center h1{
+    margin:0;
+    font-size:26px;
+    font-weight:bold;
+}
+
+#clock{
+    margin-top:8px;
+    font-size:18px;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+    text-align:center;
+    padding-top:40px;
+}
+
+.main h2{
+    font-size:28px;
+    margin-bottom:10px;
+    color:black;
+}
+
+.current-number{
+    font-size:150px;
+    font-weight:bold;
+    color:#1f3f99;
+    line-height:1;
+}
+
+.main h3{
+    margin-top:25px;
+    font-size:24px;
+    color:black;
+}
+
+.next-number{
+    font-size:80px;
+    color:#3f79e8;
+    margin-top:10px;
+}
+
+/* ================= CARDS ================= */
+
+.cards{
+    margin-top:40px;
+
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    flex-wrap:wrap;
+}
+
+.card{
+    width:220px;
+    background:white;
+    border-radius:15px;
+    padding:25px 10px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+
+    font-size:20px;
+}
+
+.card span{
+    display:block;
+    margin-top:10px;
+
+    font-size:50px;
+    font-weight:bold;
+    color:#1f3f99;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+    .header{
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .header-center h1{
+        font-size:20px;
+    }
+
+    .current-number{
+        font-size:100px;
+    }
+
+    .next-number{
+        font-size:60px;
+    }
+
+    .card{
+        width:80%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<div class="header">
+
+    <!-- LOGO KIRI -->
+    <img src="logo-lpd.png" class="logo-lpd">
+
+    <!-- JUDUL -->
+    <div class="header-center">
+        <h1>SISTEM ANTREAN DIGITAL BERBASIS IoT</h1>
+        <div id="clock"></div>
+    </div>
+
+    <!-- LOGO KANAN -->
+    <img src="logo-kampus.png" class="logo-kampus">
+
+</div>
+
+<!-- ================= MAIN ================= -->
+
+<div class="main">
+
+    <h2>SEDANG DILAYANI</h2>
+
+    <div class="current-number" id="current">
+        A000
+    </div>
+
+    <h3>ANTREAN BERIKUTNYA</h3>
+
+    <div class="next-number" id="next">
+        A001
+    </div>
+
+    <!-- CARD -->
+    <div class="cards">
+
+        <div class="card">
+            Total Hari Ini
+            <span id="total">0</span>
+        </div>
+
+        <div class="card">
+            Sudah Dilayani
+            <span id="served">0</span>
+        </div>
+
+        <div class="card">
+            Sisa Antrean
+            <span id="remaining">0</span>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= FIREBASE ================= -->
+
+<script>
+
+/* ================= FIREBASE CONFIG ================= */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDk0i5B1Bsp-fWKFb2CECUIF5bpxYCNoZ8",
+    authDomain: "sistem-antrean-lpd-default-rtdb.firebaseapp.com",
+    databaseURL: "https://sistem-antrean-lpd-default-rtdb.firebaseio.com",
+    projectId: "sistem-antrean-lpd",
+    storageBucket: "sistem-antrean-lpd.appspot.com",
+    messagingSenderId: "123456789",
+    appId: "1:123456789:web:123456"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+/* ================= FORMAT NOMOR ================= */
+
+function formatNomor(nomor){
+
+    nomor = parseInt(nomor);
+
+    if(nomor < 10){
+        return "A00" + nomor;
+    }
+    else if(nomor < 100){
+        return "A0" + nomor;
+    }
+    else{
+        return "A" + nomor;
+    }
+}
+
+/* ================= AMBIL DATA FIREBASE ================= */
+
+db.ref("antrian").on("value", (snapshot) => {
+
+    const data = snapshot.val();
+
+    if(!data) return;
+
+    // DATA FIREBASE
+    let layani = data.layani || 0;
+    let total  = data.total || 0;
+
+    // SISA ANTREAN
+    let sisa = total - layani;
+
+    if(sisa < 0){
+        sisa = 0;
+    }
+
+    // ANTREAN BERIKUTNYA
+    let berikutnya = layani + 1;
+
+    // JIKA SUDAH HABIS
+    if(berikutnya > total){
+        berikutnya = layani;
+    }
+
+    // TAMPILKAN
+    document.getElementById("current").innerText =
+        formatNomor(layani);
+
+    document.getElementById("next").innerText =
+        formatNomor(berikutnya);
+
+    document.getElementById("total").innerText =
+        total;
+
+    document.getElementById("served").innerText =
+        layani;
+
+    document.getElementById("remaining").innerText =
+        sisa;
+});
+
+/* ================= JAM REALTIME ================= */
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("clock").innerHTML =
+        now.toLocaleDateString('id-ID') + " " +
+        now.toLocaleTimeString('id-ID');
+}
+
+setInterval(updateClock, 1000);
+
+updateClock();
+
+</script>
+
+</body>
+</html>

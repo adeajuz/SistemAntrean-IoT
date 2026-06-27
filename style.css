@@ -1,0 +1,84 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #E5E7EB;
+    text-align: center;
+}
+
+/* ================= HEADER ================= */
+
+/* HEADER diperbesar supaya muat logo besar */
+.header {
+    background: #1E3A8A;
+    color: white;
+    padding: 60px 20px;   /* ditambah */
+    position: relative;
+    text-align: center;
+}
+
+/* Logo LPD kiri atas */
+.logo-lpd {
+    position: absolute;
+    top: 15px;
+    left: 25px;
+    height: 110px;   /* DIBESARKAN LAGI */
+}
+
+/* Logo Kampus kanan atas */
+.logo-kampus {
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    height: 110px;   /* DIBESARKAN LAGI */
+}
+/* Judul */
+.header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+/* Jam */
+#clock {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* ================= MAIN ================= */
+
+.main {
+    padding: 50px 20px;
+}
+
+.current-number {
+    font-size: 140px;
+    color: #1E3A8A;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.next-number {
+    font-size: 70px;
+    color: #3B82F6;
+    margin-bottom: 30px;
+}
+
+.cards {
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    display: inline-block;
+    padding: 25px;
+    margin: 10px;
+    border-radius: 15px;
+    width: 240px;
+    font-size: 18px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.card span {
+    font-size: 30px;
+    font-weight: bold;
+    color: #1E3A8A;
+}
